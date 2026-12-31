@@ -1,0 +1,13 @@
+model,sensitive_feature,n_groups,demographic_parity_diff,equalized_odds_diff,min_group_recall,max_group_recall,max_group_fpr
+random_forest,Age,13,0.05468,0.19068,0.00000,0.19068,0.02908
+hist_gradient_boosting,Age,13,0.07368,0.21560,0.00000,0.21560,0.04107
+logistic_regression,Age,13,0.09344,0.21818,0.00000,0.21818,0.06396
+xgboost,Age,13,0.08065,0.22752,0.00000,0.22752,0.04536
+random_forest,Income,8,0.09900,0.17912,0.04588,0.22500,0.06684
+xgboost,Income,8,0.12202,0.21308,0.07303,0.28611,0.08289
+hist_gradient_boosting,Income,8,0.11945,0.21498,0.06835,0.28333,0.07932
+logistic_regression,Income,8,0.13928,0.25587,0.05524,0.31111,0.09358
+xgboost,Sex,2,0.00573,0.00255,0.16241,0.16435,0.02204
+logistic_regression,Sex,2,0.00550,0.00405,0.15990,0.16395,0.02375
+hist_gradient_boosting,Sex,2,0.00744,0.00458,0.15990,0.16197,0.02311
+random_forest,Sex,2,0.00193,0.02021,0.11274,0.13295,0.01559
