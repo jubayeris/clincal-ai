@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/jubayeris/clincal-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/jubayeris/clincal-ai/actions/workflows/tests.yml)
 
+> **TL;DR Finding:** On the `n = 38,052` stratified validation split of UCI ID 891 (`13.93%` positive), **XGBoost** outperforms the **Logistic Regression** baseline across every discrimination and scoring metric (**ROC-AUC `0.82863` vs. `0.82087`**, **PR-AUC `0.42744` vs. `0.40388`**, **Brier `0.09699` vs. `0.09920`**), and 5-fold OOF **Isotonic calibration** cuts XGBoost 10-bin ECE from `0.00518` to **`0.00232`** (lowest overall: **`0.00135`** on Random Forest). However, auditing beyond ROC-AUC exposes an unsafe default operating point—threshold `0.50` yields only **`0.16333`** XGBoost recall and **`0.00000` minimum Age-group recall** across all four models—while `X_train`-fit median imputation retains **`0.80229` ROC-AUC** under `20%` MCAR corruption vs. **`0.75511`** for constant-zero imputation.
+
 **ClinCal AI** is a reproducible research toolkit for evaluating **discrimination, probability calibration, subgroup fairness, missing-data robustness, and SHAP explainability** of tabular diabetes risk models on the UCI CDC Diabetes Health Indicators dataset (**UCI ID 891**, derived from CDC BRFSS 2015).
 
 > **Research Status:** All reported metrics are from the **stratified 15% validation split (`n = 38,052`)**. The **15% test split (`n = 38,052`) remains strictly untouched**. Results are for research and educational analysis only—not for clinical diagnosis or patient triage.
@@ -17,6 +19,15 @@
 - **Fairness Audit:** `Race` and `Ethnicity` are **not present** in UCI ID 891. On available attributes, `Sex` shows near-parity (`equalized_odds_diff` `0.00255`–`0.02021`), whereas `Age` (`0.19068`–`0.22752`) and `Income` (`0.17912`–`0.25587`) show large gaps.
 - **Robustness:** At `20%` synthetic MCAR missingness, median imputation retains XGBoost ROC-AUC **`0.80229`** vs. **`0.78622`** (mean) and **`0.75511`** (constant zero).
 - **SHAP Drivers (`n = 1,000`):** Top associations are `GenHlth` (`0.629449`), `HighBP` (`0.487628`), `BMI` (`0.414706`), `Age` (`0.396193`), and `HighChol` (`0.287511`).
+
+---
+
+## Engineering Decisions
+
+- **Zero-overlap stratified splitting & untouched test vault:** Two-stage stratified `70 / 15 / 15` splitting (`create_stratified_splits`, `RANDOM_SEED = 42`) with explicit set-intersection assertions verifies zero index overlap (`177,576` train / `38,052` val / `38,052` untouched test); all model selection, calibration, fairness, MCAR stress-testing, and SHAP inspection run strictly on validation.
+- **Leakage-free preprocessing & OOF post-hoc calibration:** Every estimator is wrapped in a scikit-learn `Pipeline` with `SimpleImputer(strategy="median")` (plus `StandardScaler` for logistic regression) fit strictly on `X_train`; post-hoc Sigmoid (Platt on clipped `[1e-6, 1 - 1e-6]` log-odds) and Isotonic calibrators run via 5-fold `StratifiedKFold` OOF CV so no sample is scored by a calibrator fit on itself.
+- **Honest audit of data gaps & default-threshold failure:** Explicitly flags that `Race`/`Ethnicity` are absent from UCI ID 891 (limiting Fairlearn audits to `Sex`, `Age`, `Income`), documents `24,206` exact duplicate survey rows (`9.54%`) rather than silently dropping them, and exposes why high ROC-AUC (`0.82863`) still fails clinically at threshold `0.50` (`0.12335`–`0.16333` recall; `0.00000` min Age-group recall).
+- **Explicit float casting & train-only imputation in MCAR stress tests:** `inject_mcar()` casts the `int64` feature matrix to `float` before NaN masking and evaluates `median`, `mean`, and `constant_zero` imputers fit exclusively on `X_train.astype(float)` against `focus_pipe.named_steps["clf"]`, preventing dtype errors and validation leakage.
 
 ---
 
