@@ -1,5 +1,7 @@
 # ClinCal AI
 
+[![Tests](https://github.com/jubayeris/clincal-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/jubayeris/clincal-ai/actions/workflows/tests.yml)
+
 **ClinCal AI** is a reproducible research toolkit for evaluating **discrimination, probability calibration, subgroup fairness, missing-data robustness, and SHAP explainability** of tabular diabetes risk models on the UCI CDC Diabetes Health Indicators dataset (**UCI ID 891**, derived from CDC BRFSS 2015).
 
 > **Research Status:** All reported metrics are from the **stratified 15% validation split (`n = 38,052`)**. The **15% test split (`n = 38,052`) remains strictly untouched**. Results are for research and educational analysis only—not for clinical diagnosis or patient triage.
